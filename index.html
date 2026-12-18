@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d8d1c3">
+  <title>砖刻津韵 · 匠作工坊</title>
+  <meta name="description" content="津派砖雕全屏三维雕刻游戏：关卡式首页、沉浸式工坊、阶段 HUD 与底部工具托盘。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%239b5144'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='%23f3ded4'%3E津%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    if (window.location.protocol === "file:") {
+      window.location.replace("http://127.0.0.1:4173/v4-3d/" + window.location.search);
+    }
+    window.__v4LoadingWatchdog = window.setTimeout(function () {
+      var loading = document.querySelector("#loadingScreen");
+      if (!loading || loading.classList.contains("is-hidden")) {
+        return;
+      }
+      var message = loading.querySelector("p");
+      if (message) {
+        message.textContent = "载入超时：请先双击项目根目录的 start-v4-3d.bat";
+      }
+    }, 12000);
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body data-screen="home">
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-chisel" viewBox="0 0 24 24">
+      <path d="m14.5 3.5 6 6-8.2 8.2-6-6zM3 21l3.3-3.3M7.8 13.5l2.7 2.7"/>
+    </symbol>
+    <symbol id="i-knife" viewBox="0 0 24 24">
+      <path d="m6 19 11-11 3 3L9 22H6zM16 6l2-2 3 3-2 2"/>
+    </symbol>
+    <symbol id="i-sand" viewBox="0 0 24 24">
+      <path d="M5 4h14v16H5zM8 16l8-8M8 11l3-3M13 16l3-3"/>
+    </symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24">
+      <path d="m14.5 4.5 5 5L9 20H4v-5zM12.5 6.5l5 5"/>
+    </symbol>
+    <symbol id="i-polish" viewBox="0 0 24 24">
+      <path d="M7 3h10l3 7-8 10-8-10zM9 7h6M8 11h8"/>
+    </symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24">
+      <path d="M20 7v5h-5M4 17v-5h5"/>
+      <path d="M18.5 12a7 7 0 0 0-12-5M5.5 12a7 7 0 0 0 12 5"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H12v18H7.5A3.5 3.5 0 0 0 4 23zM20 5.5A3.5 3.5 0 0 0 16.5 2H12v18h4.5A3.5 3.5 0 0 1 20 23z"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="m8 5 11 7-11 7z"/>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24">
+      <path d="M11 5 6 9H3v6h3l5 4zM15 8.5a5 5 0 0 1 0 7M18 6a9 9 0 0 1 0 12"/>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24">
+      <path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6"/>
+    </symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24">
+      <path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 7 7v1"/>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24">
+      <path d="M4 4v6h6M5.3 17.7A8 8 0 1 0 6 6.3L4 10"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="m15 18-6-6 6-6"/>
+    </symbol>
+    <symbol id="i-next" viewBox="0 0 24 24">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="2.5"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="11" rx="2"/>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <button class="brand-button" id="brandHomeButton" type="button" aria-label="返回首页">
+        <span class="brand-seal">津</span>
+        <span class="brand-copy">
+          <small>天津非遗数字工坊</small>
+          <strong>砖刻津韵</strong>
+        </span>
+        <span class="version-badge">V4 · 匠作工坊</span>
+      </button>
+      <div class="header-actions">
+        <a class="legacy-link" id="legacyCompareLink" href="../v3-3d/" data-public-href="https://rryurt36.github.io/jinpai-brick-carving-studio/">V3 对比</a>
+        <a class="legacy-link" id="legacySecondaryLink" href="../v2-3d/">V2 对比</a>
+        <button class="icon-button" id="soundButton" type="button" aria-label="关闭声音">
+          <svg><use href="#i-sound"></use></svg>
+        </button>
+        <button class="icon-button" id="headerBackButton" type="button" aria-label="返回">
+          <svg><use href="#i-back"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="screens">
+      <section id="homeScreen" class="screen home-screen is-active">
+        <div class="home-copy">
+          <p class="eyebrow">JINPAI BRICK CARVING · 3D WORKSHOP</p>
+          <h1>砖刻<br><em>津韵</em></h1>
+          <p class="home-lead">从素坯到修光，以刀代笔完成一方津派砖雕。成品可旋转、缩放，在光影中查看浅浮雕层次。</p>
+          <div class="home-actions">
+            <button id="continueButton" class="button button-primary" type="button">
+              <svg><use href="#i-play"></use></svg>
+              <span id="continueLabel">开始雕刻</span>
+            </button>
+            <button id="levelsButton" class="button button-secondary" type="button">
+              <svg><use href="#i-book"></use></svg>
+              选择关卡
+            </button>
+            <button id="galleryButton" class="button button-ghost" type="button">
+              <svg><use href="#i-rotate"></use></svg>
+              作品图鉴
+            </button>
+          </div>
+          <div class="home-features">
+            <span><b>6</b> 道古法工序</span>
+            <span><b>360°</b> 成品观察</span>
+            <span><b>实时</b> 刀痕与碎屑</span>
+          </div>
+          <div class="continue-card">
+            <div>
+              <span class="continue-kicker">当前进度</span>
+              <strong id="homeProgressTitle">尚未开始</strong>
+            </div>
+            <div class="continue-track"><i id="homeProgressBar"></i></div>
+            <span id="homeProgressValue">0%</span>
+          </div>
+        </div>
+
+        <div class="home-exhibit">
+          <div class="exhibit-topline">
+            <span>馆藏预览 · 刘凤鸣渔樵耕读</span>
+            <span class="live-badge"><i></i>实时三维</span>
+          </div>
+          <div class="exhibit-viewport">
+            <canvas id="homeCanvas" aria-label="渔樵耕读砖雕三维成品"></canvas>
+            <div class="exhibit-grid" aria-hidden="true"></div>
+            <div class="view-hint">
+              <svg><use href="#i-rotate"></use></svg>
+              拖动旋转 · 滚轮或双指缩放
+            </div>
+            <div class="exhibit-stamp">津派<br>砖雕</div>
+          </div>
+          <div class="exhibit-caption">
+            <span>刘凤鸣渔樵耕读人物砖雕</span>
+            <span>浅浮雕 · 青砖</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="levelsScreen" class="screen levels-screen">
+        <div class="screen-heading">
+          <div>
+            <p class="eyebrow">CARVING ARCHIVES</p>
+            <h2>匠作图样</h2>
+            <p>先从《渔樵耕读》完成六道工序，再解锁后续津派砖雕。</p>
+          </div>
+          <button class="button button-ghost screen-back" data-home type="button">
+            <svg><use href="#i-back"></use></svg>
+            返回首页
+          </button>
+        </div>
+        <div class="level-grid">
+          <button class="level-card is-current" id="mainLevelCard" type="button">
+            <span class="level-art">
+              <img src="./assets/流程效果图/6.jpg" alt="刘凤鸣渔樵耕读人物砖雕">
+              <span class="level-number">第一回</span>
+              <span class="level-corner">六序</span>
+            </span>
+            <span class="level-copy">
+              <small>人物砖雕 · 津派传统图样</small>
+              <strong>刘凤鸣渔樵耕读</strong>
+              <span>渔、樵、耕、读四组人物组织山水、亭台、古树与耕牛。</span>
+            </span>
+            <span class="level-footer">
+              <span id="levelStatus">尚未开始</span>
+              <span class="level-enter">进入工坊 <svg><use href="#i-next"></use></svg></span>
+            </span>
+          </button>
+
+          <button class="level-card is-locked" type="button" disabled>
+            <span class="level-art placeholder-art">
+              <span class="level-number">第二回</span>
+              <svg><use href="#i-lock"></use></svg>
+              <span class="level-corner">待开放</span>
+            </span>
+            <span class="level-copy">
+              <small>花鸟瑞兽 · 待解锁</small>
+              <strong>富贵花鸟</strong>
+              <span>牡丹、飞鸟与博古器物组成的津派经典花鸟构图。</span>
+            </span>
+            <span class="level-footer">
+              <span>完成第一回后解锁</span>
+              <span class="level-enter">尚未开放</span>
+            </span>
+          </button>
+
+          <button class="level-card is-locked" type="button" disabled>
+            <span class="level-art placeholder-art">
+              <span class="level-number">第三回</span>
+              <svg><use href="#i-lock"></use></svg>
+              <span class="level-corner">待开放</span>
+            </span>
+            <span class="level-copy">
+              <small>建筑砖雕 · 待解锁</small>
+              <strong>津门牌楼</strong>
+              <span>以门楼、斗拱与回纹表现津门建筑砖雕的秩序之美。</span>
+            </span>
+            <span class="level-footer">
+              <span>完成第二回后解锁</span>
+              <span class="level-enter">尚未开放</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="screen game-screen">
+        <div class="game-hud">
+          <button class="icon-button" id="gameBackButton" type="button" aria-label="返回选关">
+            <svg><use href="#i-back"></use></svg>
+          </button>
+          <div class="game-title">
+            <span>第一回 · 人物砖雕</span>
+            <h2>刘凤鸣渔樵耕读</h2>
+          </div>
+          <div class="hud-timer">
+            <span>通关用时</span>
+            <strong id="timerValue">00:00</strong>
+            <small id="timerTarget">三星目标 03:00</small>
+          </div>
+          <div class="hud-progress">
+            <div><span>整件作品</span><strong id="overallValue">0%</strong></div>
+            <div class="progress-track"><i id="overallBar"></i></div>
+          </div>
+          <button class="hud-action" id="compareButton" type="button">
+            <svg><use href="#i-eye"></use></svg>
+            按住对比
+          </button>
+          <button class="hud-action" id="orbitButton" type="button">
+            <svg><use href="#i-rotate"></use></svg>
+            自由观察
+          </button>
+        </div>
+
+        <div class="game-layout">
+          <aside class="tool-panel">
+            <div class="panel-heading">
+              <span class="eyebrow">TOOL BENCH</span>
+              <h3>木作工具台</h3>
+            </div>
+            <div class="bench-status">
+              <span id="selectedToolStatus">请从工具台选择本工序器具</span>
+              <div class="damage-meter" id="damageMeter" aria-label="砖坯损伤">
+                <i></i><i></i><i></i>
+              </div>
+            </div>
+            <div class="tool-bench">
+              <div class="tool-list" id="toolList"></div>
+              <span class="bench-shadow" aria-hidden="true"></span>
+            </div>
+            <div class="brush-control">
+              <div class="brush-heading">
+                <span>笔刷尺寸</span>
+                <output id="brushValue">100%</output>
+              </div>
+              <div class="brush-row">
+                <button id="brushMinus" type="button" aria-label="缩小笔刷">−</button>
+                <input id="brushRange" type="range" min="55" max="180" step="5" value="100">
+                <button id="brushPlus" type="button" aria-label="放大笔刷">＋</button>
+              </div>
+            </div>
+            <div class="difficulty-control">
+              <span>难度</span>
+              <div class="segmented">
+                <button type="button" data-difficulty="easy">引导</button>
+                <button type="button" data-difficulty="normal" class="is-active">标准</button>
+              </div>
+            </div>
+            <p class="tool-note">先选择正确工具才能落刀。标准模式下选错工具并尝试雕刻会损伤砖坯，三次后作品破碎。引导模式不会破坏砖坯。</p>
+          </aside>
+
+          <section class="workbench">
+            <div class="workbench-topline">
+              <span id="stageCode">01 · 素砖坯</span>
+              <span id="renderStatus">正在建立三维砖坯</span>
+            </div>
+            <div class="canvas-shell" id="canvasShell">
+              <canvas id="gameCanvas" aria-label="三维砖雕雕刻工作台"></canvas>
+              <div class="canvas-vignette" aria-hidden="true"></div>
+              <div class="step-badge">
+                <span id="stepIndex">第一序</span>
+                <strong id="stepName">素砖坯</strong>
+                <small id="stepTool">观察与选坯</small>
+              </div>
+              <div class="carve-cursor" id="carveCursor" aria-hidden="true"></div>
+              <div class="orientation-hint" id="orientationHint">
+                <svg><use href="#i-rotate"></use></svg>
+                右键拖动观察
+              </div>
+              <div class="completion-seal" id="completionSeal" aria-hidden="true">
+                <span>工序成</span>
+              </div>
+            </div>
+            <div class="instruction-card">
+              <span class="instruction-mark">工</span>
+              <div>
+                <strong id="instructionTitle">观察素砖坯</strong>
+                <p id="instructionText">检查砖面纹理，准备进入打磨整平。</p>
+              </div>
+              <span id="stageProgressText">0%</span>
+            </div>
+            <div class="stage-toolbar">
+              <button id="undoButton" class="toolbar-button" type="button" disabled>
+                <svg><use href="#i-undo"></use></svg>
+                撤销
+              </button>
+              <button id="resetButton" class="toolbar-button" type="button" disabled>
+                <svg><use href="#i-reset"></use></svg>
+                重置本步
+              </button>
+              <button id="hintButton" class="toolbar-button" type="button">
+                <svg><use href="#i-eye"></use></svg>
+                提示
+              </button>
+              <div class="stage-progress">
+                <div><span id="targetText">目标 80%</span><strong id="stagePercent">0%</strong></div>
+                <div class="progress-track large"><i id="stageBar"></i><b id="targetMarker"></b></div>
+              </div>
+              <button id="demoButton" class="toolbar-button subtle" type="button">
+                <svg><use href="#i-check"></use></svg>
+                一键完成本步
+              </button>
+              <button id="nextButton" class="button button-primary stage-next" type="button">
+                <span id="nextButtonLabel">进入打磨</span>
+                <svg><use href="#i-next"></use></svg>
+              </button>
+            </div>
+          </section>
+
+          <aside class="process-panel">
+            <div class="panel-heading">
+              <span class="eyebrow">PROCESS</span>
+              <h3>六道工序</h3>
+            </div>
+            <ol class="process-list" id="processList"></ol>
+            <div class="craft-note">
+              <span id="craftNoteIndex">01</span>
+              <div>
+                <strong id="craftNoteTitle">选坯</strong>
+                <p id="craftNoteText">砖坯平整，后续落样才能不走形。</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="galleryScreen" class="screen gallery-screen">
+        <div class="screen-heading">
+          <div>
+            <p class="eyebrow">COLLECTION</p>
+            <h2>作品图鉴</h2>
+            <p>完成六道工序后，作品会收入三维图鉴。</p>
+          </div>
+          <button class="button button-ghost screen-back" data-home type="button">
+            <svg><use href="#i-back"></use></svg>
+            返回首页
+          </button>
+        </div>
+        <div class="gallery-grid">
+          <article class="collection-card is-locked" id="mainCollectionCard">
+            <div class="collection-art">
+              <img src="./assets/流程效果图/6.jpg" alt="渔樵耕读砖雕藏品">
+              <span class="collection-lock"><svg><use href="#i-lock"></use></svg>尚未完成</span>
+            </div>
+            <div class="collection-copy">
+              <span>第一回 · 人物砖雕</span>
+              <h3>刘凤鸣渔樵耕读</h3>
+              <p>完成六道工序后解锁三维藏品与工艺小记。</p>
+              <div><span id="collectionStatus">未收录</span><strong>☆☆☆</strong></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="resultModal" hidden>
+    <section class="result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <button class="icon-button modal-close" id="closeResultButton" type="button" aria-label="关闭">
+        <svg><use href="#i-close"></use></svg>
+      </button>
+      <div class="result-viewer">
+        <canvas id="resultCanvas" aria-label="完成后的三维砖雕"></canvas>
+        <span>拖动查看 360° 成品</span>
+      </div>
+      <div class="result-copy">
+        <p class="eyebrow">CRAFT COMPLETE</p>
+        <h2 id="resultTitle">一砖一世界，刀下见渔樵</h2>
+        <div class="result-stars" id="resultStars">★ ★ ★</div>
+        <p>从素坯、打磨、勾线、粗雕、细雕到修光，你完成了一件津派人物砖雕。旋转观察刀口与浮雕层次，感受青砖在光下的深浅变化。</p>
+        <div class="result-stats">
+          <span><small>完成工序</small><strong>6 / 6</strong></span>
+          <span><small>成品评价</small><strong>匠心</strong></span>
+          <span><small>通关用时</small><strong id="resultTime">00:00</strong></span>
+        </div>
+        <div class="result-actions">
+          <button id="replayButton" class="button button-secondary" type="button">
+            <svg><use href="#i-reset"></use></svg>
+            重新雕刻
+          </button>
+          <button id="galleryResultButton" class="button button-primary" type="button">
+            <svg><use href="#i-book"></use></svg>
+            收入图鉴
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop fail-backdrop" id="failModal" hidden>
+    <section class="fail-modal" role="dialog" aria-modal="true" aria-labelledby="failTitle">
+      <div class="broken-brick" aria-hidden="true">
+        <span class="crack crack-a"></span>
+        <span class="crack crack-b"></span>
+        <span class="crack crack-c"></span>
+      </div>
+      <p class="eyebrow">CRAFT FAILED</p>
+      <h2 id="failTitle">砖坯碎裂</h2>
+      <p>错误工具连续撞击砖面，青砖已经断裂。本工序无法继续，请重新开始本次雕刻。</p>
+      <div class="fail-actions">
+        <button id="failRestartButton" class="button button-primary" type="button">
+          <svg><use href="#i-reset"></use></svg>
+          重新开始
+        </button>
+        <button id="failLevelsButton" class="button button-ghost" type="button">
+          返回选关
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-mark">津</div>
+    <p>正在铺设青砖与刀路</p>
+    <span><i id="loadingBar"></i></span>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
