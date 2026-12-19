@@ -2980,7 +2980,9 @@ async function boot() {
     console.error(error);
     clearTimeout(window.__v4LoadingWatchdog);
     ELEMENTS.loadingScreen.querySelector("p").textContent =
-      "三维工坊载入失败：请双击项目根目录的 start-v4-3d.bat";
+      window.location.hostname.endsWith("github.io")
+        ? "资源加载失败，请刷新页面重试"
+        : "三维工坊载入失败：请双击项目根目录的 start-v4-3d.bat";
     ELEMENTS.loadingBar.style.width = "100%";
   }
 }

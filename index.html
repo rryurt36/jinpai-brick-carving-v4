@@ -12,6 +12,7 @@
     if (window.location.protocol === "file:") {
       window.location.replace("http://127.0.0.1:4173/v4-3d/" + window.location.search);
     }
+    var isPublicSite = window.location.hostname.endsWith("github.io");
     window.__v4LoadingWatchdog = window.setTimeout(function () {
       var loading = document.querySelector("#loadingScreen");
       if (!loading || loading.classList.contains("is-hidden")) {
@@ -19,9 +20,11 @@
       }
       var message = loading.querySelector("p");
       if (message) {
-        message.textContent = "载入超时：请先双击项目根目录的 start-v4-3d.bat";
+        message.textContent = isPublicSite
+          ? "网络加载较慢，请稍候或刷新重试"
+          : "载入超时：请先双击项目根目录的 start-v4-3d.bat";
       }
-    }, 12000);
+    }, isPublicSite ? 25000 : 12000);
   </script>
   <script type="importmap">
     {
